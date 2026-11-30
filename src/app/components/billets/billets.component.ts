@@ -142,7 +142,8 @@ export class BilletsComponent implements OnInit {
   });
 
   readonly form = this.fb.group({
-    barcode: ['', barcodeValidator],
+    barcode: ['', (c: AbstractControl): ValidationErrors | null =>
+    c.value && c.value === this.editing()?.barcode ? null : barcodeValidator(c)],
     dueDate: ['', Validators.required],
     amount: [null as number | null, [Validators.required, Validators.min(0.01)]],
     installmentSchedule: ['none' as InstallmentSchedule],
@@ -530,7 +531,9 @@ export class BilletsComponent implements OnInit {
     const code = v.barcode ? parseBilletsCode(v.barcode) : null;
 
     const payload: Billets = {
-      barcode: code && code.ok ? code.data.barcode : undefined,
+      barcode: code && code.ok
+        ? code.data.barcode
+        : current?.barcode && v.barcode === current.barcode ? current.barcode : undefined,
       dueDate: v.dueDate!,
       amount: Number(v.amount),
       beneficiary: name,
@@ -861,7 +864,7 @@ export class BilletsComponent implements OnInit {
     const b = row.billets;
     if (b.id == null) return;
     this.billetsService
-      .update(b.id, { ...b, status: 'PAID', paymentDate: toIso(new Date()) })
+      .pay(b.id)
       .subscribe({
         next: () => this.reload(),
         error: (err) => {

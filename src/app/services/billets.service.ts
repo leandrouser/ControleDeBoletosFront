@@ -126,7 +126,6 @@ export class BilletsService extends BaseService {
     return this.http.delete<void>(`${this.apiUrl}/billets/${id}`);
   }
 
-  /** Consulta o beneficiário pelo código de barras (44 dígitos). 204 chega como null. */
   findBeneficiary(barcode: string): Observable<{ beneficiary: string } | null> {
     return this.http.get<{ beneficiary: string } | null>(
       `${this.apiUrl}/billets/beneficiary`,
@@ -137,5 +136,9 @@ export class BilletsService extends BaseService {
   getDueThisWeek(page = 0, size = 20): Observable<Page<BilletWeek>> {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<Page<BilletWeek>>(`${this.apiUrl}/billets/due-this-week`, { params });
+  }
+
+  pay(id: number): Observable<Billets> {
+    return this.http.post<Billets>(`${this.apiUrl}/billets/${id}/pay`, {});
   }
 }
