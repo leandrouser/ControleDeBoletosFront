@@ -111,6 +111,13 @@
   }
 }
 .copy-alert { margin: 0 20px 12px; }
+.alert-success {
+  border-color: var(--success-border, var(--success));
+  background: var(--success-soft);
+  color: var(--success);
+}
+.alert-error { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger); }
+.payment-notice { width: 100%; }
 
 /* ---------- filtros ---------- */
 .toolbar {

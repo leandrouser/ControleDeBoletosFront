@@ -92,6 +92,7 @@ export class BilletsComponent implements OnInit {
   readonly billets = signal<Billets[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly paymentNotice = signal<{ type: 'success' | 'error'; message: string } | null>(null);
 
   readonly weekPage = signal<Page<BilletWeek> | null>(null);
   readonly weekLoading = signal(false);
@@ -863,13 +864,17 @@ export class BilletsComponent implements OnInit {
   markPaid(row: Row): void {
     const b = row.billets;
     if (b.id == null) return;
+    this.paymentNotice.set(null);
     this.billetsService
       .pay(b.id)
       .subscribe({
-        next: () => this.reload(),
+        next: () => {
+          this.paymentNotice.set({ type: 'success', message: 'Pagamento confirmado! O boleto foi marcado como pago.' });
+          this.reload();
+        },
         error: (err) => {
           console.error('Erro ao marcar como pago:', err);
-          this.error.set('Não foi possível marcar o boleto como pago.');
+          this.paymentNotice.set({ type: 'error', message: 'Não foi possível confirmar o pagamento. Tente novamente.' });
         }
       });
   }

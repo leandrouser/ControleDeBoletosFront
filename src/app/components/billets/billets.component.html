@@ -10,6 +10,15 @@
     </button>
   </header>
 
+  @if (paymentNotice(); as notice) {
+    <div class="alert payment-notice" [class.alert-success]="notice.type === 'success'"
+         [class.alert-error]="notice.type === 'error'"
+         [attr.role]="notice.type === 'success' ? 'status' : 'alert'" aria-live="polite">
+      <span>{{ notice.message }}</span>
+      <button type="button" class="link" (click)="paymentNotice.set(null)" aria-label="Fechar aviso">Fechar</button>
+    </div>
+  }
+
   @if (error()) {
     <div class="alert" role="alert">
       <span>{{ error() }}</span>
