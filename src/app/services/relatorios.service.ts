@@ -30,6 +30,7 @@ interface ReportAggregation {
   totaisPorPeriodoCentavos: Record<ReportPeriod, number>;
   porCategoria: Map<number | null, ReportTotals>;
   porStatus: Record<ReportStatus, ReportTotals>;
+  billets: Billets[];
 }
 
 export interface Relatorio {
@@ -44,6 +45,14 @@ export interface Relatorio {
   billetsPorStatus: {
     status: ReportStatus;
     quantidade: number;
+    valor: number;
+  }[];
+  billets: {
+    id?: number;
+    beneficiario: string;
+    vencimento: string;
+    categoria: string;
+    status: ReportStatus;
     valor: number;
   }[];
 }
@@ -99,7 +108,8 @@ export class RelatoriosService {
         Vencido: { quantidade: 0, centavos: 0 },
         Pago: { quantidade: 0, centavos: 0 },
         Cancelado: { quantidade: 0, centavos: 0 }
-      }
+      },
+      billets: []
     };
   }
 
@@ -126,6 +136,7 @@ export class RelatoriosService {
         : billet.status === 'CANCELED' ? 'Cancelado' : isOverdue ? 'Vencido' : 'Pendente';
 
       aggregation.totalBillets += 1;
+      aggregation.billets.push(billet);
       aggregation.valorTotalCentavos += centavos;
       this.addToTotals(aggregation.porStatus[reportStatus], centavos);
 
@@ -176,6 +187,11 @@ export class RelatoriosService {
     return `${date.getFullYear()}-${month}-${day}`;
   }
 
+  private formatDate(value: string): string {
+    const [year, month, day] = value.slice(0, 10).split('-');
+    return `${day}/${month}/${year}`;
+  }
+
   private createReport(
     aggregation: ReportAggregation,
     categories: Category[]
@@ -203,6 +219,26 @@ export class RelatoriosService {
       })
     );
 
+    const billets = aggregation.billets.map((billet) => {
+      const dueDate = billet.dueDate.slice(0, 10);
+      const validDueDate = !Number.isNaN(new Date(`${dueDate}T00:00:00`).getTime());
+      const reportStatus: ReportStatus = billet.status === 'PAID'
+        ? 'Pago'
+        : billet.status === 'CANCELED'
+          ? 'Cancelado'
+          : validDueDate && dueDate < this.dateKey(new Date()) ? 'Vencido' : 'Pendente';
+      return {
+        id: billet.id,
+        beneficiario: billet.beneficiary,
+        vencimento: this.formatDate(billet.dueDate),
+        categoria: billet.categoryId == null
+          ? 'Sem categoria'
+          : categoryNames.get(billet.categoryId) ?? `Categoria ${billet.categoryId}`,
+        status: reportStatus,
+        valor: billet.amount
+      };
+    });
+
     return {
       totalBillets: aggregation.totalBillets,
       valorTotal: aggregation.valorTotalCentavos / 100,
@@ -212,7 +248,8 @@ export class RelatoriosService {
         mes: aggregation.totaisPorPeriodoCentavos.mes / 100
       },
       billetsPorCategoria,
-      billetsPorStatus
+      billetsPorStatus,
+      billets
     };
   }
 }

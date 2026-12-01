@@ -180,5 +180,49 @@
         }
       </article>
     </div>
+
+    <article class="card report-card">
+      <header class="card-header">
+        <h2>Boletos encontrados</h2>
+        <p>{{ data.billets.length }} {{ data.billets.length === 1 ? 'boleto corresponde' : 'boletos correspondem' }} aos filtros selecionados</p>
+      </header>
+
+      @if (data.billets.length) {
+        <div class="table-wrap">
+          <table class="relatorio-table">
+            <thead>
+              <tr>
+                <th scope="col">Beneficiário</th>
+                <th scope="col">Vencimento</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Situação</th>
+                <th scope="col" class="num">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (billet of data.billets; track $index) {
+                <tr>
+                  <td>{{ billet.beneficiario }}</td>
+                  <td>{{ billet.vencimento }}</td>
+                  <td>{{ billet.categoria }}</td>
+                  <td>
+                    <span class="badge"
+                      [class.badge-pago]="billet.status === 'Pago'"
+                      [class.badge-vencido]="billet.status === 'Vencido'"
+                      [class.badge-a-vencer]="billet.status === 'Pendente'"
+                      [class.badge-cancelado]="billet.status === 'Cancelado'">
+                      {{ billet.status }}
+                    </span>
+                  </td>
+                  <td class="num">{{ billet.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty">Nenhum boleto encontrado com os filtros selecionados.</p>
+      }
+    </article>
   }
 </section>
