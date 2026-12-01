@@ -1,8 +1,8 @@
-<section class="page">
+﻿<section class="page">
   <header class="page-header">
     <div>
       <h1>Boletos</h1>
-      <p>Cadastre, acompanhe e dê baixa nos seus boletos.</p>
+      <p>Cadastre, acompanhe e dÃª baixa nos seus boletos.</p>
     </div>
     <button type="button" class="btn btn-primary theme-action" (click)="openForm()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -36,8 +36,8 @@
         @if (p.totalElements) {
           <span class="week-summary">
             {{ p.totalElements }} boleto(s)
-            <span class="sep">·</span>
-            total da página: <strong>{{ weekPageTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+            <span class="sep">Â·</span>
+            total da pÃ¡gina: <strong>{{ weekPageTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
           </span>
         }
       }
@@ -63,11 +63,11 @@
           <thead>
             <tr>
               <th>Vencimento</th>
-              <th>Beneficiário</th>
+              <th>BeneficiÃ¡rio</th>
               <th>Categoria</th>
               <th class="num">Valor</th>
               <th>Prazo</th>
-              <th class="actions">Ações</th>
+              <th class="actions">AÃ§Ãµes</th>
             </tr>
           </thead>
           <tbody>
@@ -88,8 +88,8 @@
                   @if (r.billets.barcode) {
                     <button type="button" class="icon-btn" [class.success]="copiedBarcodeId() === r.billets.id"
                             (click)="copyBarcode(r)"
-                            [attr.aria-label]="copiedBarcodeId() === r.billets.id ? 'Código de barras copiado' : 'Copiar código de barras'"
-                            [title]="copiedBarcodeId() === r.billets.id ? 'Copiado!' : 'Copiar código de barras'">
+                            [attr.aria-label]="copiedBarcodeId() === r.billets.id ? 'CÃ³digo de barras copiado' : 'Copiar cÃ³digo de barras'"
+                            [title]="copiedBarcodeId() === r.billets.id ? 'Copiado!' : 'Copiar cÃ³digo de barras'">
                       @if (copiedBarcodeId() === r.billets.id) {
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
                       } @else {
@@ -118,10 +118,10 @@
       @if (weekPage(); as p) {
         @if (p.totalPages > 1) {
           <footer class="table-footer">
-            <span>Página {{ p.number + 1 }} de {{ p.totalPages }}</span>
+            <span>PÃ¡gina {{ p.number + 1 }} de {{ p.totalPages }}</span>
             <div class="pager">
               <button type="button" class="btn btn-outline" [disabled]="p.first || weekLoading()" (click)="weekPrevious()">Anterior</button>
-              <button type="button" class="btn btn-outline" [disabled]="p.last || weekLoading()" (click)="weekNext()">Próxima</button>
+              <button type="button" class="btn btn-outline" [disabled]="p.last || weekLoading()" (click)="weekNext()">PrÃ³xima</button>
             </div>
           </footer>
         }
@@ -133,7 +133,7 @@
     <div class="toolbar">
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input type="search" placeholder="Buscar por número, beneficiário ou categoria"
+        <input type="search" placeholder="Buscar por nÃºmero, beneficiÃ¡rio ou categoria"
                [value]="search()" (input)="onSearch($any($event.target).value)" aria-label="Buscar boletos" />
       </label>
 
@@ -172,7 +172,7 @@
           <span>
             {{ (mainPage()?.totalElements ?? 0) > 0
               ? 'Ajuste os filtros para ver mais resultados.'
-              : 'Cadastre seu primeiro boleto para começar.' }}
+              : 'Cadastre seu primeiro boleto para comeÃ§ar.' }}
           </span>
         </div>
     } @else {
@@ -180,12 +180,12 @@
         <table>
           <thead>
             <tr>
-              <th>Beneficiário</th>
+              <th>BeneficiÃ¡rio</th>
               <th>Categoria</th>
               <th>Vencimento</th>
               <th class="num">Valor</th>
               <th>Status</th>
-              <th class="actions">Ações</th>
+              <th class="actions">AÃ§Ãµes</th>
             </tr>
           </thead>
           <tbody>
@@ -198,15 +198,15 @@
                   }
                 </td>
                 <td>{{ r.category }}</td>
-                <td>{{ r.due ? (r.due | date:'dd/MM/yyyy') : '—' }}</td>
+                <td>{{ r.due ? (r.due | date:'dd/MM/yyyy') : 'â€”' }}</td>
                 <td class="num">{{ r.billets.amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
                 <td><span [class]="'badge ' + r.statusClass">{{ r.statusLabel }}</span></td>
                 <td class="actions">
                   @if (r.billets.barcode) {
                     <button type="button" class="icon-btn" [class.success]="copiedBarcodeId() === r.billets.id"
                             (click)="copyBarcode(r)"
-                            [attr.aria-label]="copiedBarcodeId() === r.billets.id ? 'Código de barras copiado' : 'Copiar código de barras'"
-                            [title]="copiedBarcodeId() === r.billets.id ? 'Copiado!' : 'Copiar código de barras'">
+                            [attr.aria-label]="copiedBarcodeId() === r.billets.id ? 'CÃ³digo de barras copiado' : 'Copiar cÃ³digo de barras'"
+                            [title]="copiedBarcodeId() === r.billets.id ? 'Copiado!' : 'Copiar cÃ³digo de barras'">
                       @if (copiedBarcodeId() === r.billets.id) {
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
                       } @else {
@@ -235,13 +235,13 @@
       <footer class="table-footer">
         <span>
           {{ rangeLabel() }}
-          <span class="sep">·</span>
+          <span class="sep">Â·</span>
           Em aberto na lista: <strong>{{ openTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
         </span>
         <div class="pager">
           <button type="button" class="btn btn-outline" [disabled]="page() === 1" (click)="goTo(page() - 1)">Anterior</button>
           <span>{{ page() }} / {{ totalPages() }}</span>
-          <button type="button" class="btn btn-outline" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">Próxima</button>
+          <button type="button" class="btn btn-outline" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">PrÃ³xima</button>
         </div>
       </footer>
     }
@@ -252,7 +252,7 @@
   <form [formGroup]="form" (ngSubmit)="save()" novalidate>
     <header class="dialog-header">
       <h2 id="form-title">{{ editing() ? 'Editar boleto' : 'Novo boleto' }}</h2>
-      <p>Comece pelo código de barras: o sistema preenche o restante.</p>
+      <p>Comece pelo cÃ³digo de barras: o sistema preenche o restante.</p>
       <button type="button" class="icon-btn dialog-close" (click)="closeForm()" aria-label="Fechar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
       </button>
@@ -264,11 +264,11 @@
       }
 
       <div class="field scan">
-        <label for="codigoBarras">Código de barras ou linha digitável <span class="optional">(opcional)</span></label>
+        <label for="codigoBarras">CÃ³digo de barras ou linha digitÃ¡vel <span class="optional">(opcional)</span></label>
         <div class="barcode-row">
           <input id="codigoBarras" type="text" inputmode="numeric" autocomplete="off"
                  formControlName="barcode"
-                 placeholder="Digite, cole ou escaneie o código"
+                 placeholder="Digite, cole ou escaneie o cÃ³digo"
                  [class.invalid]="form.controls.barcode.invalid && form.controls.barcode.touched"
                  (input)="onBarcodeInput($any($event.target).value)"
                  (keydown.enter)="$event.preventDefault(); form.controls.barcode.markAsTouched()" />
@@ -284,20 +284,16 @@
 
         @if (parsed(); as p) {
           <div class="barcode-info">
-            <span class="badge badge-pago">✓ Código válido</span>
-            <span>{{ p.tipo === 'bancario' ? 'Boleto bancário' : 'Conta de consumo / tributo' }}</span>
-            @if (p.banco) { <span>· {{ p.banco }}</span> }
-            @if (p.segmento) { <span>· {{ p.segmento }}</span> }
-            @if (!p.vencimento) { <span class="warn">· Este código não traz o vencimento. Informe abaixo.</span> }
-            @if (p.valor === null) { <span class="warn">· Este código não traz o valor. Informe abaixo.</span> }
+            <span class="badge badge-pago">âœ“ CÃ³digo vÃ¡lido</span>
+            <span>{{ p.tipo === 'bancario' ? 'Boleto bancÃ¡rio' : 'Conta de consumo / tributo' }}</span>
+            @if (p.banco) { <span>Â· {{ p.banco }}</span> }
+            @if (p.segmento) { <span>Â· {{ p.segmento }}</span> }
+            @if (!p.vencimento) { <span class="warn">Â· Este cÃ³digo nÃ£o traz o vencimento. Informe abaixo.</span> }
+            @if (p.valor === null) { <span class="warn">Â· Este cÃ³digo nÃ£o traz o valor. Informe abaixo.</span> }
             <button type="button" class="btn-ghost" (click)="copyCode()">
-              {{ copied() ? 'Copiado ✓' : 'Copiar só números' }}
+              {{ copied() ? 'Copiado âœ“' : 'Copiar sÃ³ nÃºmeros' }}
             </button>
           </div>
-        }
-
-        @if (duplicate(); as d) {
-          <small class="err">Já existe um boleto com este código ({{ d.beneficiary }}).</small>
         }
       </div>
 
@@ -318,23 +314,23 @@
       </div>
 
       <div class="field">
-        <label for="beneficiario">Beneficiário</label>
+        <label for="beneficiario">BeneficiÃ¡rio</label>
 
         @if (beneficiaryAuto() && !editingName()) {
           <div class="benef">
-            <span class="badge badge-pago">✓ Identificado</span>
+            <span class="badge badge-pago">âœ“ Identificado</span>
             <strong>{{ beneficiaryAuto() }}</strong>
             <button type="button" class="btn-ghost" (click)="startEditName()">Corrigir</button>
           </div>
         } @else {
           <input id="beneficiario" type="text" formControlName="beneficiary"
-                 placeholder="Nome do beneficiário" [class.invalid]="invalidName()" />
-          @if (invalidName()) { <small class="err">Informe o beneficiário.</small> }
+                 placeholder="Nome do beneficiÃ¡rio" [class.invalid]="invalidName()" />
+          @if (invalidName()) { <small class="err">Informe o beneficiÃ¡rio.</small> }
           @if (lookingUp()) {
-            <small class="hint">Procurando o beneficiário deste código...</small>
+            <small class="hint">Procurando o beneficiÃ¡rio deste cÃ³digo...</small>
           } @else if (parsed() && !editingName()) {
             <small class="hint">
-              Beneficiário não identificado por este código. Informe o nome uma vez e os próximos desse emissor serão reconhecidos.
+              BeneficiÃ¡rio nÃ£o identificado por este cÃ³digo. Informe o nome uma vez e os prÃ³ximos desse emissor serÃ£o reconhecidos.
             </small>
           }
         }
@@ -373,7 +369,7 @@
               <option [value]="schedule.key">{{ schedule.label }}</option>
             }
           </select>
-          <small class="hint">Opcional. Escolha como gerar as parcelas após preencher o primeiro boleto.</small>
+          <small class="hint">Opcional. Escolha como gerar as parcelas apÃ³s preencher o primeiro boleto.</small>
 
           @if (form.controls.installmentSchedule.value !== 'none') {
             <div class="installment-count">
@@ -383,9 +379,9 @@
               @if (installmentCountInvalid()) {
                 <small class="err">Informe entre 2 e {{ maxInstallments }} parcelas.</small>
               }
-              <small class="hint">As parcelas seguintes começam com os dados sugeridos e podem ser editadas. O código de barras é opcional.</small>
+              <small class="hint">As parcelas seguintes comeÃ§am com os dados sugeridos e podem ser editadas. O cÃ³digo de barras Ã© opcional.</small>
               @if (form.controls.installmentSchedule.value === 'monthly') {
-                <small class="hint">Se o dia não existir no mês, será usado o último dia.</small>
+                <small class="hint">Se o dia nÃ£o existir no mÃªs, serÃ¡ usado o Ãºltimo dia.</small>
               }
             </div>
 
@@ -394,16 +390,16 @@
                 <div class="field installment-options" [formGroup]="installment">
                   <p><strong>Parcela {{ index + 2 }}</strong></p>
                   <div class="field">
-                    <label [for]="'installmentBarcode-' + index">Código de barras <span class="optional">(opcional)</span></label>
+                    <label [for]="'installmentBarcode-' + index">CÃ³digo de barras <span class="optional">(opcional)</span></label>
                     <div class="barcode-row">
                       <input [id]="'installmentBarcode-' + index" type="text" inputmode="numeric" autocomplete="off"
-                             formControlName="barcode" placeholder="Digite, cole ou escaneie o código"
+                             formControlName="barcode" placeholder="Digite, cole ou escaneie o cÃ³digo"
                              [class.invalid]="installment.controls.barcode.invalid && (installment.controls.barcode.touched || installment.controls.barcode.dirty)"
                              (input)="onInstallmentBarcodeInput(index, $any($event.target).value)"
                              (keydown.enter)="$event.preventDefault(); installment.controls.barcode.markAsTouched()" />
                       <button type="button" class="btn btn-outline" (click)="openInstallmentScanner(index)"
-                              [attr.aria-label]="'Escanear código de barras da parcela ' + (index + 2)"
-                              [title]="'Escanear código de barras da parcela ' + (index + 2)">
+                              [attr.aria-label]="'Escanear cÃ³digo de barras da parcela ' + (index + 2)"
+                              [title]="'Escanear cÃ³digo de barras da parcela ' + (index + 2)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8" /></svg>
                         Escanear
                       </button>
@@ -441,7 +437,7 @@
 
       <div class="field two">
         <div>
-          <label for="status">Situação</label>
+          <label for="status">SituaÃ§Ã£o</label>
           <select id="status" formControlName="status">
             <option value="pendente">Em aberto</option>
             <option value="pago">Pago</option>
@@ -459,7 +455,7 @@
     <footer class="dialog-footer">
       <button type="button" class="btn btn-outline" (click)="closeForm()">Cancelar</button>
       <button type="submit" class="btn btn-primary"
-              [disabled]="saving() || !!duplicate() || installmentBatchFailed()">
+              [disabled]="saving() || installmentBatchFailed()">
         {{ saving() ? 'Salvando...' : installmentBatchFailed() ? 'Confira as parcelas' : 'Salvar' }}
       </button>
     </footer>
@@ -472,7 +468,7 @@
     <p>
       O boleto de <strong>{{ toDelete()?.beneficiary }}</strong> no valor de
       <strong>{{ toDelete()?.billets?.amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
-      será removido. Esta ação não pode ser desfeita.
+      serÃ¡ removido. Esta aÃ§Ã£o nÃ£o pode ser desfeita.
     </p>
   </header>
   <footer class="dialog-footer">
