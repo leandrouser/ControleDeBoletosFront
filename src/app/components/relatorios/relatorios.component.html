@@ -65,6 +65,26 @@
         <input type="date" [value]="dateTo()" (input)="onDateToChange($event)" />
       </label>
 
+      <label class="filter-field">
+        <span>Categoria</span>
+        <select [value]="categoryId()" (change)="categoryId.set($any($event.target).value)">
+          <option value="">Todas as categorias</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>Situação</span>
+        <select [value]="status()" (change)="status.set($any($event.target).value)">
+          <option value="TODOS">Todas as situações</option>
+          <option value="PAID">Baixado</option>
+          <option value="PENDING">Em aberto</option>
+          <option value="CANCELED">Cancelado</option>
+        </select>
+      </label>
+
       <div class="filter-actions">
         <button class="apply-button" type="submit" [disabled]="loading()">
           Aplicar filtros
@@ -143,6 +163,7 @@
                         [class.badge-pago]="item.status === 'Pago'"
                         [class.badge-vencido]="item.status === 'Vencido'"
                         [class.badge-a-vencer]="item.status === 'Pendente'"
+                        [class.badge-cancelado]="item.status === 'Cancelado'"
                       >
                         {{ item.status }}
                       </span>

@@ -3,12 +3,15 @@ import { EMPTY, Observable, expand, forkJoin, map, reduce } from 'rxjs';
 import { Billets, BilletsService, Page } from './billets.service';
 import { Category, CategoriesService } from './category.service';
 
-type ReportStatus = 'Pendente' | 'Vencido' | 'Pago';
+type ReportStatus = 'Pendente' | 'Vencido' | 'Pago' | 'Cancelado';
+export type ReportStatusFilter = 'TODOS' | 'PENDING' | 'PAID' | 'CANCELED';
 export type ReportPeriod = 'dia' | 'semana' | 'mes';
 
 export interface ReportDateFilter {
   dueFrom?: string;
   dueTo?: string;
+  categoryId?: number;
+  status?: ReportStatusFilter;
 }
 
 interface DateRange {
@@ -66,15 +69,16 @@ export class RelatoriosService {
     const todayKey = this.dateKey(today);
     const dateRanges = this.getPeriodDateRanges(today);
 
-    return this.billetsService.getAll(filters, 0, this.pageSize).pipe(
+    const { categoryId, status, ...dateFilters } = filters;
+    return this.billetsService.getAll(dateFilters, 0, this.pageSize).pipe(
       expand((page) =>
         page.last
           ? EMPTY
-          : this.billetsService.getAll(filters, page.number + 1, this.pageSize)
+          : this.billetsService.getAll(dateFilters, page.number + 1, this.pageSize)
       ),
       reduce(
         (aggregation, page) =>
-          this.aggregatePage(aggregation, page, todayKey, dateRanges),
+          this.aggregatePage(aggregation, page, todayKey, dateRanges, categoryId, status),
         this.createAggregation()
       )
     );
@@ -93,7 +97,8 @@ export class RelatoriosService {
       porStatus: {
         Pendente: { quantidade: 0, centavos: 0 },
         Vencido: { quantidade: 0, centavos: 0 },
-        Pago: { quantidade: 0, centavos: 0 }
+        Pago: { quantidade: 0, centavos: 0 },
+        Cancelado: { quantidade: 0, centavos: 0 }
       }
     };
   }
@@ -102,9 +107,13 @@ export class RelatoriosService {
     aggregation: ReportAggregation,
     page: Page<Billets>,
     today: string,
-    dateRanges: Record<ReportPeriod, DateRange>
+    dateRanges: Record<ReportPeriod, DateRange>,
+    categoryId?: number,
+    status: ReportStatusFilter = 'TODOS'
   ): ReportAggregation {
     for (const billet of page.content) {
+      if (categoryId != null && billet.categoryId !== categoryId) continue;
+      if (status !== 'TODOS' && billet.status !== status) continue;
       const centavos = Math.round(billet.amount * 100);
       const dueDate = billet.dueDate.slice(0, 10);
       const validDueDate = !Number.isNaN(new Date(`${dueDate}T00:00:00`).getTime());
@@ -112,12 +121,13 @@ export class RelatoriosService {
         billet.status === 'PENDING' &&
         validDueDate &&
         dueDate < today;
-      const status: ReportStatus =
-        billet.status === 'PAID' ? 'Pago' : isOverdue ? 'Vencido' : 'Pendente';
+      const reportStatus: ReportStatus = billet.status === 'PAID'
+        ? 'Pago'
+        : billet.status === 'CANCELED' ? 'Cancelado' : isOverdue ? 'Vencido' : 'Pendente';
 
       aggregation.totalBillets += 1;
       aggregation.valorTotalCentavos += centavos;
-      this.addToTotals(aggregation.porStatus[status], centavos);
+      this.addToTotals(aggregation.porStatus[reportStatus], centavos);
 
       if (validDueDate) {
         for (const period of ['dia', 'semana', 'mes'] as const) {
@@ -185,7 +195,7 @@ export class RelatoriosService {
       }))
       .sort((a, b) => a.categoria.localeCompare(b.categoria, 'pt-BR'));
 
-    const billetsPorStatus = (['Pendente', 'Vencido', 'Pago'] as const).map(
+    const billetsPorStatus = (['Pendente', 'Vencido', 'Pago', 'Cancelado'] as const).map(
       (status) => ({
         status,
         quantidade: aggregation.porStatus[status].quantidade,

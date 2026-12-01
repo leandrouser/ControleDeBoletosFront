@@ -13,6 +13,7 @@ import {
   ReportDateFilter,
   ReportPeriod
 } from '../../services/relatorios.service';
+import { Category, CategoriesService } from '../../services/category.service';
 
 const REPORT_PERIODS: ReportPeriod[] = ['dia', 'semana', 'mes'];
 const PERIOD_LABELS: Record<ReportPeriod, string> = {
@@ -30,6 +31,7 @@ const PERIOD_LABELS: Record<ReportPeriod, string> = {
 })
 export class RelatoriosComponent implements OnInit {
   private readonly relatoriosService = inject(RelatoriosService);
+  private readonly categoriesService = inject(CategoriesService);
   private lastLoadedFilters: ReportDateFilter | null = null;
   readonly relatorio = signal<Relatorio | null>(null);
   readonly loading = signal(true);
@@ -38,6 +40,9 @@ export class RelatoriosComponent implements OnInit {
   readonly dateTo = signal('');
   readonly filterError = signal<string | null>(null);
   readonly activeFilters = signal<ReportDateFilter>({});
+  readonly categories = signal<Category[]>([]);
+  readonly categoryId = signal('');
+  readonly status = signal<'TODOS' | 'PENDING' | 'PAID' | 'CANCELED'>('TODOS');
   readonly period = signal<ReportPeriod>('dia');
   readonly periodLabel = computed(() => PERIOD_LABELS[this.period()]);
   readonly nextPeriodLabel = computed(() => {
@@ -49,6 +54,10 @@ export class RelatoriosComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.categoriesService.getAll().subscribe({
+      next: (categories) => this.categories.set(categories),
+      error: (error: unknown) => console.error('Erro ao carregar categorias:', error)
+    });
     this.loadRelatorio();
   }
 
@@ -71,12 +80,14 @@ export class RelatoriosComponent implements OnInit {
     }
 
     this.filterError.set(null);
-    this.loadFilters({ dueFrom, dueTo });
+    this.loadFilters({ dueFrom, dueTo, categoryId: this.categoryId() ? Number(this.categoryId()) : undefined, status: this.status() });
   }
 
   clearFilters(): void {
     this.dateFrom.set('');
     this.dateTo.set('');
+    this.categoryId.set('');
+    this.status.set('TODOS');
     this.filterError.set(null);
     this.loadFilters({});
   }
@@ -115,6 +126,7 @@ export class RelatoriosComponent implements OnInit {
   }
 
   private sameFilters(a: ReportDateFilter, b: ReportDateFilter): boolean {
-    return a.dueFrom === b.dueFrom && a.dueTo === b.dueTo;
+    return a.dueFrom === b.dueFrom && a.dueTo === b.dueTo &&
+      a.categoryId === b.categoryId && a.status === b.status;
   }
 }

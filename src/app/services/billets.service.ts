@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { BaseService } from './base.service';
 
-export type BilletStatus = 'PENDING' | 'PAID';
+export type BilletStatus = 'PENDING' | 'PAID' | 'CANCELED';
 
 export interface Billets {
   id?: number;

@@ -95,7 +95,8 @@
   font-size: 13px;
   font-weight: 600;
 
-  input {
+  input,
+  select {
     min-height: 40px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -217,6 +218,7 @@
 .badge-pago,
 .badge-a-vencer { background: var(--success-soft); color: var(--success); }
 .badge-vencido { background: var(--danger-soft); color: var(--danger); }
+.badge-cancelado { background: var(--muted); color: var(--muted-foreground); }
 
 .loading,
 .empty {
