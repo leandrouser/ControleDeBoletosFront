@@ -1,4 +1,4 @@
-﻿import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
+import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -110,7 +110,7 @@ export class BilletsComponent implements OnInit {
   readonly maxInstallments = 12;
 
   readonly installmentSchedules: { key: InstallmentSchedule; label: string }[] = [
-    { key: 'none', label: 'NÃ£o parcelar' },
+    { key: 'none', label: 'Não parcelar' },
     { key: '15-days', label: 'A cada 15 dias' },
     { key: '30-days', label: 'A cada 30 dias' },
     { key: 'monthly', label: 'No mesmo dia dos meses seguintes' }
@@ -181,7 +181,7 @@ export class BilletsComponent implements OnInit {
             : dueToday
               ? 'Vence hoje'
               : dueTomorrow
-                ? 'Vence amanhÃ£'
+                ? 'Vence amanhã'
                 : 'A vencer';
       const statusClass =
         status === 'pago'
@@ -233,7 +233,7 @@ export class BilletsComponent implements OnInit {
       data.totalElements
     );
 
-    return `${start}â€“${end} de ${data.totalElements}`;
+    return `${start}–${end} de ${data.totalElements}`;
   });
 
   ngOnInit(): void {
@@ -292,7 +292,7 @@ export class BilletsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Erro ao carregar boletos:', err);
-        this.error.set('NÃ£o foi possÃ­vel carregar os boletos.');
+        this.error.set('Não foi possível carregar os boletos.');
         this.loading.set(false);
       }
     });
@@ -313,7 +313,7 @@ export class BilletsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Erro ao carregar boletos da semana:', err);
-        this.weekError.set('NÃ£o foi possÃ­vel carregar os boletos da semana.');
+        this.weekError.set('Não foi possível carregar os boletos da semana.');
         this.weekLoading.set(false);
       }
     });
@@ -335,7 +335,7 @@ export class BilletsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Erro ao carregar categorias:', err);
-        this.categoriesError.set('NÃ£o foi possÃ­vel carregar as categorias.');
+        this.categoriesError.set('Não foi possível carregar as categorias.');
         this.categoriesLoading.set(false);
       }
     });
@@ -368,7 +368,7 @@ export class BilletsComponent implements OnInit {
   urgencyLabel(b: BilletWeek): string {
     if (b.daysUntilDue < 0) return 'Vencido';
     if (b.daysUntilDue === 0) return 'Vence hoje';
-    if (b.daysUntilDue === 1) return 'Vence amanhÃ£';
+    if (b.daysUntilDue === 1) return 'Vence amanhã';
     return `Em ${b.daysUntilDue} dias`;
   }
 
@@ -509,7 +509,7 @@ export class BilletsComponent implements OnInit {
         this.installmentDetails.invalid)
     ) {
       this.installmentDetails.markAllAsTouched();
-      this.formError.set('Preencha uma data e um valor vÃ¡lidos para cada parcela e confira os cÃ³digos de barras.');
+      this.formError.set('Preencha uma data e um valor válidos para cada parcela e confira os códigos de barras.');
       return;
     }
 
@@ -553,7 +553,7 @@ export class BilletsComponent implements OnInit {
             ...payload,
             installmentNumber: index + 2,
             installmentCount,
-            barcode: parsedBarcode?.ok ? parsedBarcode.data.barcode : null,
+            barcode: parsedBarcode?.ok ? parsedBarcode.data.barcode : undefined,
             dueDate: detail.dueDate,
             amount: Number(detail.amount),
             status: 'PENDING' as const,
@@ -563,7 +563,6 @@ export class BilletsComponent implements OnInit {
       ];
 
       }
-    }
 
     let createdCount = 0;
     const request$ =
@@ -589,7 +588,7 @@ export class BilletsComponent implements OnInit {
         console.error('Erro ao salvar boleto:', err);
         this.saving.set(false);
         if (!current && createdCount > 0) {
-          const message = `Foram criadas ${createdCount} de ${payloads.length} parcelas. As restantes nÃ£o foram salvas; confira a lista antes de tentar novamente.`;
+          const message = `Foram criadas ${createdCount} de ${payloads.length} parcelas. As restantes não foram salvas; confira a lista antes de tentar novamente.`;
           this.installmentBatchFailed.set(true);
           this.formError.set(message);
           this.reload();
@@ -601,7 +600,7 @@ export class BilletsComponent implements OnInit {
           (err.status === 400 || err.status === 409);
         this.formError.set(
           (known && typeof err.error?.message === 'string' && err.error.message) ||
-            'NÃ£o foi possÃ­vel salvar o boleto. Confira os dados e tente novamente.'
+            'Não foi possível salvar o boleto. Confira os dados e tente novamente.'
         );
       }
     });
@@ -738,7 +737,7 @@ export class BilletsComponent implements OnInit {
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
     } catch {
-      this.formError.set('NÃ£o foi possÃ­vel copiar. Selecione o cÃ³digo e copie manualmente.');
+      this.formError.set('Não foi possível copiar. Selecione o código e copie manualmente.');
     }
   }
 
@@ -754,8 +753,8 @@ export class BilletsComponent implements OnInit {
         if (this.copiedBarcodeId() === row.billets.id) this.copiedBarcodeId.set(null);
       }, 2000);
     } catch (err) {
-      console.error('Erro ao copiar cÃ³digo de barras:', err);
-      this.copyError.set('NÃ£o foi possÃ­vel copiar o cÃ³digo de barras. Tente novamente.');
+      console.error('Erro ao copiar código de barras:', err);
+      this.copyError.set('Não foi possível copiar o código de barras. Tente novamente.');
     }
   }
 
@@ -855,7 +854,7 @@ export class BilletsComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao marcar como pago:', err);
-          this.paymentNotice.set({ type: 'error', message: 'NÃ£o foi possÃ­vel confirmar o pagamento. Tente novamente.' });
+          this.paymentNotice.set({ type: 'error', message: 'Não foi possível confirmar o pagamento. Tente novamente.' });
         }
       });
   }
@@ -883,7 +882,7 @@ export class BilletsComponent implements OnInit {
       error: (err) => {
         console.error('Erro ao excluir billet:', err);
         this.saving.set(false);
-        this.error.set('NÃ£o foi possÃ­vel excluir o billet.');
+        this.error.set('Não foi possível excluir o billet.');
         this.cancelDelete();
       }
     });
