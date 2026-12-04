@@ -140,6 +140,30 @@
   .users__header > .ui-btn { height: 44px; }
 }
 
+@media (min-width: 1201px) {
+  .users__header { padding-right: var(--header-controls-reserve, 260px); }
+  .users__header > .ui-btn {
+    position: fixed;
+    z-index: 99;
+    top: 32px;
+    right: calc(var(--theme-toggle-right, 16px) + 54px + var(--year-picker-width, 176px) + var(--header-controls-gap, 10px));
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1200px) {
+  .users__header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: 0;
+  }
+  .users__header > .ui-btn { align-self: flex-end; }
+}
+
+@media (max-width: 720px) {
+  .users__header { padding-right: 0; }
+  .users__header > .ui-btn { width: 100%; }
+}
+
 /* ---------- Primitives (shadcn-like) ---------- */
 
 .ui-icon { width: 1rem; height: 1rem; flex: none; }

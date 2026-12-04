@@ -29,8 +29,8 @@
   <article class="card week-card">
     <header class="week-header">
       <div>
-        <h2>Vencem esta semana</h2>
-        <p>Boletos em aberto de segunda a domingo.</p>
+        <h2>Vencem esta semana · {{ selectedYear() }}</h2>
+        <p>Boletos em aberto de segunda a domingo no ano selecionado.</p>
       </div>
       @if (weekPage(); as p) {
         @if (p.totalElements) {
@@ -94,6 +94,7 @@
                 <td class="num">{{ b.amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
                 <td><span class="badge" [class]="'badge ' + urgencyBadgeClass(b)">{{ urgencyLabel(b) }}</span></td>
                 <td class="actions">
+                  <div class="action-buttons">
                   @if (r.billets.barcode) {
                     <button type="button" class="icon-btn" [class.success]="copiedBarcodeId() === r.billets.id"
                             (click)="copyBarcode(r)"
@@ -117,6 +118,7 @@
                   <button type="button" class="icon-btn danger" (click)="askDelete(r)" aria-label="Excluir boleto" title="Excluir">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
                   </button>
+                  </div>
                 </td>
               </tr>
             }
@@ -220,6 +222,7 @@
                 <td class="num">{{ r.billets.amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
                 <td><span [class]="'badge ' + r.statusClass">{{ r.statusLabel }}</span></td>
                 <td class="actions">
+                  <div class="action-buttons">
                   @if (r.billets.barcode) {
                     <button type="button" class="icon-btn" [class.success]="copiedBarcodeId() === r.billets.id"
                             (click)="copyBarcode(r)"
@@ -243,6 +246,7 @@
                   <button type="button" class="icon-btn danger" (click)="askDelete(r)" aria-label="Excluir boleto" title="Excluir">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
                   </button>
+                  </div>
                 </td>
               </tr>
             }
@@ -254,7 +258,7 @@
         <span>
           {{ rangeLabel() }}
           <span class="sep">·</span>
-          Em aberto na lista: <strong>{{ openTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+          Total em aberto em {{ selectedYear() }}: <strong>{{ openTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
         </span>
         <div class="pager">
           <button type="button" class="btn btn-outline" [disabled]="page() === 1" (click)="goTo(page() - 1)">Anterior</button>

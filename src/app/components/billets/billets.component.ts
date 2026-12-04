@@ -1,14 +1,15 @@
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { concatMap, from, map, merge, tap, toArray } from 'rxjs';
+import { EMPTY, concatMap, expand, from, map, merge, reduce, tap, toArray } from 'rxjs';
 import { Billets, BilletsService, BilletsSummary, BilletWeek, Page } from '../../services/billets.service';
 import { CategoryDialogComponent } from '../category-dialog/category-dialog';
 import { BarcodeScannerComponent } from '../barcode-scanner/barcode-scanner.component';
 import { ParsedBillets, parseBilletsCode } from '../../utils/barcode';
 import { Category, CategoriesService } from '../../services/category.service';
+import { YearSelectionService } from '../../services/year-selection.service';
 
 type StatusKey = 'pendente' | 'pago' | 'vencido';
 type StatusFilter = 'todos' | StatusKey;
@@ -70,6 +71,7 @@ function barcodeValidator(control: AbstractControl): ValidationErrors | null {
 export class BilletsComponent implements OnInit {
   private billetsService = inject(BilletsService);
   private categoriesService = inject(CategoriesService);
+  private yearSelection = inject(YearSelectionService);
   readonly categories = signal<Category[]>([]);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
@@ -123,7 +125,21 @@ export class BilletsComponent implements OnInit {
   readonly search = signal('');
   readonly statusFilter = signal<StatusFilter>('todos');
   readonly categoryFilter = signal<number | null>(null);
+  readonly selectedYear = this.yearSelection.year;
   readonly page = signal(1);
+  private lastYear = this.selectedYear();
+
+  private readonly yearChanged = effect(() => {
+    const year = this.selectedYear();
+    if (year === this.lastYear) return;
+    this.lastYear = year;
+    this.selectedMain.set(new Map());
+    this.selectedWeek.set(new Map());
+    this.page.set(1);
+    this.load();
+    this.loadSummary();
+    this.loadWeek();
+  });
 
   readonly editing = signal<Billets | null>(null);
   readonly toDelete = signal<Row | null>(null);
@@ -137,6 +153,9 @@ export class BilletsComponent implements OnInit {
   readonly copyError = signal<string | null>(null);
 
   readonly mainPage = signal<Page<Billets> | null>(null);
+  private loadRequestId = 0;
+  private weekRequestId = 0;
+  private summaryRequestId = 0;
 
   readonly summary = signal<BilletsSummary>({
     todos: 0,
@@ -293,12 +312,15 @@ export class BilletsComponent implements OnInit {
   }
 
   load(): void {
+    const requestId = ++this.loadRequestId;
     this.loading.set(true);
     this.error.set(null);
 
     const filter = {
       q: this.search().trim() || undefined,
       categoryId: this.categoryFilter() ?? undefined,
+      dueFrom: `${this.selectedYear()}-01-01`,
+      dueTo: `${this.selectedYear()}-12-31`,
       status:
         this.statusFilter() === 'pago'
           ? 'PAID' as const
@@ -316,6 +338,7 @@ export class BilletsComponent implements OnInit {
       this.pageSize
     ).subscribe({
       next: (data) => {
+        if (requestId !== this.loadRequestId) return;
         if (
           !data.content.length &&
           data.totalElements > 0 &&
@@ -331,6 +354,7 @@ export class BilletsComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
+        if (requestId !== this.loadRequestId) return;
         console.error('Erro ao carregar boletos:', err);
         this.error.set('Não foi possível carregar os boletos.');
         this.loading.set(false);
@@ -339,11 +363,13 @@ export class BilletsComponent implements OnInit {
   }
 
   loadWeek(page = 0): void {
+    const requestId = ++this.weekRequestId;
     this.weekLoading.set(true);
     this.weekError.set(null);
 
-    this.billetsService.getDueThisWeek(page).subscribe({
+    this.billetsService.getDueThisWeek(this.selectedYear(), page).subscribe({
       next: (data) => {
+        if (requestId !== this.weekRequestId) return;
         if (!data.content.length && data.number > 0) {
           this.loadWeek(data.number - 1);
           return;
@@ -352,6 +378,7 @@ export class BilletsComponent implements OnInit {
         this.weekLoading.set(false);
       },
       error: (err) => {
+        if (requestId !== this.weekRequestId) return;
         console.error('Erro ao carregar boletos da semana:', err);
         this.weekError.set('Não foi possível carregar os boletos da semana.');
         this.weekLoading.set(false);
@@ -940,12 +967,31 @@ export class BilletsComponent implements OnInit {
   }
 
   loadSummary(): void {
-    this.billetsService.getSummary(
-      this.search(),
-      this.categoryFilter() ?? undefined
+    const requestId = ++this.summaryRequestId;
+    const year = this.selectedYear();
+    const filter = {
+      q: this.search().trim() || undefined,
+      categoryId: this.categoryFilter() ?? undefined,
+      dueFrom: `${year}-01-01`,
+      dueTo: `${year}-12-31`
+    };
+    this.billetsService.getAll(filter, 0, 500).pipe(
+      expand((page) => page.last ? EMPTY : this.billetsService.getAll(filter, page.number + 1, 500)),
+      reduce((all, page) => all.concat(page.content), [] as Billets[])
     ).subscribe({
       next: (data) => {
-        this.summary.set(data);
+        if (requestId !== this.summaryRequestId || year !== this.selectedYear()) return;
+        const today = startOfDay(new Date());
+        const counts: BilletsSummary = { todos: data.length, pendente: 0, vencido: 0, pago: 0, openTotal: 0 };
+        for (const billet of data) {
+          if (billet.status === 'PAID') counts.pago++;
+          else if (billet.status === 'PENDING') {
+            if ((parseDate(billet.dueDate)?.getTime() ?? Infinity) < today.getTime()) counts.vencido++;
+            else counts.pendente++;
+            counts.openTotal += billet.amount;
+          }
+        }
+        this.summary.set(counts);
       },
       error: (err) => {
         console.error('Erro ao carregar resumo dos boletos:', err);

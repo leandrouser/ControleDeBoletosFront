@@ -4,6 +4,7 @@ import {
   Component,
   OnInit,
   computed,
+  effect,
   inject,
   signal
 } from '@angular/core';
@@ -14,6 +15,7 @@ import {
   ReportPeriod
 } from '../../services/relatorios.service';
 import { Category, CategoriesService } from '../../services/category.service';
+import { YearSelectionService } from '../../services/year-selection.service';
 
 const REPORT_PERIODS: ReportPeriod[] = ['dia', 'semana', 'mes'];
 const PERIOD_LABELS: Record<ReportPeriod, string> = {
@@ -32,14 +34,36 @@ const PERIOD_LABELS: Record<ReportPeriod, string> = {
 export class RelatoriosComponent implements OnInit {
   private readonly relatoriosService = inject(RelatoriosService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly yearSelection = inject(YearSelectionService);
   private lastLoadedFilters: ReportDateFilter | null = null;
+  private reportRequestId = 0;
+  private lastYear = this.yearSelection.year();
+  private readonly yearChanged = effect(() => {
+    const year = this.yearSelection.year();
+    if (year === this.lastYear) return;
+    this.lastYear = year;
+    const current = this.activeFilters();
+    const fromDay = current.dueFrom?.slice(5) ?? '01-01';
+    const toDay = current.dueTo?.slice(5) ?? '12-31';
+    if (this.dateFrom()) this.dateFrom.set(`${year}-${this.dateFrom().slice(5)}`);
+    if (this.dateTo()) this.dateTo.set(`${year}-${this.dateTo().slice(5)}`);
+    this.loadFilters({
+      dueFrom: `${year}-${fromDay}`,
+      dueTo: `${year}-${toDay}`,
+      categoryId: current.categoryId,
+      status: current.status
+    });
+  });
   readonly relatorio = signal<Relatorio | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly dateFrom = signal('');
   readonly dateTo = signal('');
   readonly filterError = signal<string | null>(null);
-  readonly activeFilters = signal<ReportDateFilter>({});
+  readonly activeFilters = signal<ReportDateFilter>({
+    dueFrom: `${this.yearSelection.year()}-01-01`,
+    dueTo: `${this.yearSelection.year()}-12-31`
+  });
   readonly categories = signal<Category[]>([]);
   readonly categoryId = signal('');
   readonly status = signal<'TODOS' | 'PENDING' | 'PAID' | 'CANCELED'>('TODOS');
@@ -72,14 +96,19 @@ export class RelatoriosComponent implements OnInit {
   applyFilters(event: Event): void {
     event.preventDefault();
 
-    const dueFrom = this.dateFrom() || undefined;
-    const dueTo = this.dateTo() || undefined;
+    const year = this.yearSelection.year();
+    const dueFrom = this.dateFrom() || `${year}-01-01`;
+    const dueTo = this.dateTo() || `${year}-12-31`;
     if (dueFrom && dueTo && dueFrom > dueTo) {
       this.filterError.set('A data inicial deve ser anterior ou igual à data final.');
       return;
     }
 
     this.filterError.set(null);
+    if (dueFrom.slice(0, 4) !== String(year) || dueTo.slice(0, 4) !== String(year)) {
+      this.filterError.set(`As datas devem pertencer ao ano ${year}.`);
+      return;
+    }
     this.loadFilters({ dueFrom, dueTo, categoryId: this.categoryId() ? Number(this.categoryId()) : undefined, status: this.status() });
   }
 
@@ -89,7 +118,8 @@ export class RelatoriosComponent implements OnInit {
     this.categoryId.set('');
     this.status.set('TODOS');
     this.filterError.set(null);
-    this.loadFilters({});
+    const year = this.yearSelection.year();
+    this.loadFilters({ dueFrom: `${year}-01-01`, dueTo: `${year}-12-31` });
   }
 
   cyclePeriod(): void {
@@ -98,17 +128,20 @@ export class RelatoriosComponent implements OnInit {
   }
 
   loadRelatorio(): void {
+    const requestId = ++this.reportRequestId;
     const filters = this.activeFilters();
     this.loading.set(true);
     this.error.set(null);
 
     this.relatoriosService.getRelatorio(filters).subscribe({
       next: (data) => {
+        if (requestId !== this.reportRequestId) return;
         this.relatorio.set(data);
         this.lastLoadedFilters = filters;
         this.loading.set(false);
       },
       error: (error: unknown) => {
+        if (requestId !== this.reportRequestId) return;
         console.error('Erro ao carregar relatório:', error);
         this.error.set('Não foi possível carregar o relatório. Tente novamente.');
         this.loading.set(false);

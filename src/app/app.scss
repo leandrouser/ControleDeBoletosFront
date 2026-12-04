@@ -4,7 +4,7 @@
   position: fixed;
   z-index: 100;
   top: 16px;
-  right: 16px;
+  right: var(--theme-toggle-right, 16px);
   display: grid;
   width: 44px;
   height: 44px;
@@ -22,10 +22,45 @@
   &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 }
 
+.year-picker {
+  position: fixed;
+  z-index: 100;
+  top: 16px;
+  right: calc(var(--theme-toggle-right, 16px) + 54px);
+  display: inline-flex;
+  width: var(--year-picker-width, 176px);
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  font-weight: 600;
+  justify-content: space-between;
+
+  select {
+    min-height: 34px;
+    padding: 0 22px 0 6px;
+    border: 0;
+    background-color: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+}
+
 @media (max-width: 480px) {
   .theme-toggle { top: 12px; right: 12px; }
+  .year-picker { top: 12px; right: 66px; }
 }
 
 @media (min-width: 861px) {
   .theme-toggle { top: 32px; }
+  .year-picker { top: 32px; }
 }

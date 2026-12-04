@@ -48,9 +48,9 @@ export class DashboardOverviewService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/billets/visao-geral`;
 
-  getOverview(periodo: DashboardPeriod): Observable<DashboardOverviewResponse> {
+  getOverview(periodo: DashboardPeriod, year: number): Observable<DashboardOverviewResponse> {
     return this.http.get<DashboardOverviewResponse>(this.apiUrl, {
-      params: new HttpParams().set('periodo', periodo)
+      params: new HttpParams().set('periodo', periodo).set('year', year)
     });
   }
 }

@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   DashboardOverviewResponse,
   DashboardOverviewService,
   DashboardPeriod
 } from '../../services/dashboard-overview.service';
+import { YearSelectionService } from '../../services/year-selection.service';
 
 type DashboardStatus =
   | DashboardOverviewResponse['proximosVencimentos'][number]['situacao']
@@ -34,6 +35,15 @@ function dateKey(date: Date): string {
 })
 export class DashboardOverviewComponent implements OnInit {
   private readonly overviewService = inject(DashboardOverviewService);
+  private readonly yearSelection = inject(YearSelectionService);
+  private overviewRequestId = 0;
+  private lastYear = this.yearSelection.year();
+  private readonly yearChanged = effect(() => {
+    const year = this.yearSelection.year();
+    if (year === this.lastYear) return;
+    this.lastYear = year;
+    this.load();
+  });
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -80,16 +90,19 @@ export class DashboardOverviewComponent implements OnInit {
   }
 
   load(): void {
+    const requestId = ++this.overviewRequestId;
     this.chartRequestId++;
     this.loading.set(true);
     this.error.set(null);
-    this.overviewService.getOverview(this.chartPeriod()).subscribe({
+    this.overviewService.getOverview(this.chartPeriod(), this.yearSelection.year()).subscribe({
       next: (overview) => {
+        if (requestId !== this.overviewRequestId) return;
         this.overview.set(overview);
         this.chartBuckets.set(overview.vencimentos);
         this.loading.set(false);
       },
       error: (err: unknown) => {
+        if (requestId !== this.overviewRequestId) return;
         console.error('Erro ao carregar visão geral:', err);
         this.error.set('Não foi possível carregar a visão geral. Tente novamente.');
         this.loading.set(false);
@@ -101,7 +114,7 @@ export class DashboardOverviewComponent implements OnInit {
     const requestId = ++this.chartRequestId;
     this.chartLoading.set(true);
     this.chartError.set(null);
-    this.overviewService.getOverview(period).subscribe({
+    this.overviewService.getOverview(period, this.yearSelection.year()).subscribe({
       next: (overview) => {
         if (requestId !== this.chartRequestId) return;
         this.chartBuckets.set(overview.vencimentos);

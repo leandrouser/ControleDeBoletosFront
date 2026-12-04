@@ -1,4 +1,10 @@
 <router-outlet />
+<label class="year-picker">
+  <span>Ano</span>
+  <select [value]="yearSelection.year()" (change)="yearSelection.setYear(+$any($event.target).value)" aria-label="Ano dos dados">
+    @for (year of yearSelection.years; track year) { <option [value]="year">{{ year }}</option> }
+  </select>
+</label>
 <button
   type="button"
   class="theme-toggle"

@@ -133,8 +133,8 @@ export class BilletsService extends BaseService {
     );
   }
 
-  getDueThisWeek(page = 0, size = 20): Observable<Page<BilletWeek>> {
-    const params = new HttpParams().set('page', page).set('size', size);
+  getDueThisWeek(year: number, page = 0, size = 20): Observable<Page<BilletWeek>> {
+    const params = new HttpParams().set('year', year).set('page', page).set('size', size);
     return this.http.get<Page<BilletWeek>>(`${this.apiUrl}/billets/due-this-week`, { params });
   }
 

@@ -143,6 +143,7 @@
   input { padding-left: 34px; }
 }
 .select { width: 220px; flex: none; }
+.toolbar { align-items: center; }
 
 .tabs {
   display: flex;
@@ -309,6 +310,7 @@ select {
 
 .dialog-footer {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
   padding: 14px 24px;
@@ -441,9 +443,17 @@ tbody tr:hover { background: var(--table-row-hover); }
   text-align: right;
   white-space: nowrap;
 
-  > * { vertical-align: middle; }
-  .icon-btn + .icon-btn { margin-left: 2px; }
+  vertical-align: middle;
   .btn-ghost { padding: 4px 8px; }
+}
+.action-buttons {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  white-space: nowrap;
+
+  .icon-btn { width: 34px; height: 34px; flex: none; }
 }
 
 .badge {
@@ -477,7 +487,8 @@ tbody tr:hover { background: var(--table-row-hover); }
   align-items: center;
   gap: 10px;
 
-  .btn { min-height: 32px; font-size: 12px; }
+  .btn { min-width: 92px; min-height: 36px; font-size: 12px; }
+  > span { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
 }
 
 .empty {
@@ -533,8 +544,7 @@ tbody tr:hover { background: var(--table-row-hover); }
 @media (max-width: 700px) {
   .page-header { align-items: flex-start; flex-direction: column; }
   .page-header .btn { width: 100%; }
-  .toolbar { flex-direction: column; }
-  .toolbar { padding: 12px; }
+  .toolbar { align-items: stretch; flex-direction: column; padding: 12px; }
   .tabs { padding: 0 12px; }
   .select { width: 100%; }
   .table-footer { flex-direction: column; align-items: stretch; padding: 12px; }
@@ -545,7 +555,8 @@ tbody tr:hover { background: var(--table-row-hover); }
   .selection-summary .btn-ghost { margin: 0; padding-left: 0; }
   .field.two { grid-template-columns: 1fr; }
   .barcode-row { flex-direction: column; }
-  .dialog-footer .btn { flex: 1; }
+  .dialog-footer { gap: 8px; padding: 12px 16px; }
+  .dialog-footer .btn { min-width: 0; flex: 1; padding-inline: 8px; white-space: normal; }
   .week-header { align-items: flex-start; flex-direction: column; }
   .pager .btn { min-height: 40px; }
   td, th { padding-left: 14px; padding-right: 14px; }
@@ -556,4 +567,13 @@ tbody tr:hover { background: var(--table-row-hover); }
 
   /* 16px evita o zoom automático do Safari no iPhone ao focar um campo */
   input, select { font-size: 16px; }
+}
+
+@media (max-width: 380px) {
+  .page { gap: 16px; }
+  .page-header h1 { font-size: 23px; }
+  .table-footer { padding: 10px; }
+  .pager { gap: 4px; }
+  .pager .btn { min-width: 0; font-size: 11px; }
+  .fields { padding: 16px; }
 }

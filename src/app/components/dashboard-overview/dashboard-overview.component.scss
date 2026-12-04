@@ -10,6 +10,22 @@
   p { margin: 0; color: var(--muted-foreground); font-size: 14px; }
 }
 
+.dashboard-page-header {
+  align-items: flex-start;
+  flex-direction: column;
+
+  .theme-action { align-self: flex-end; }
+}
+
+@media (min-width: 1201px) {
+  .dashboard-page-header {
+    align-items: flex-start;
+    flex-direction: row;
+    justify-content: space-between;
+    .theme-action { align-self: flex-start; }
+  }
+}
+
 .btn {
   display: inline-flex;
   min-height: 38px;
@@ -218,6 +234,7 @@ tbody tr:hover { background: var(--table-row-hover); }
 @media (max-width: 520px) {
   .stats { grid-template-columns: 1fr; }
   .page-header { align-items: flex-start; flex-direction: column; }
+  .dashboard-page-header .theme-action { width: 100%; align-self: stretch; justify-content: center; }
   .chart { gap: 6px; padding-inline: 12px; }
   .chart-header { flex-direction: column; }
   .period-switch { width: 100%; }
