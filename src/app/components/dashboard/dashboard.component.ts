@@ -2,6 +2,8 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { ThemeService } from '../../services/theme.service';
+import { YearSelectionService } from '../../services/year-selection.service';
 
 interface NavItem {
   label: string;
@@ -19,6 +21,8 @@ interface NavItem {
 })
 export class DashboardComponent {
   private authService = inject(AuthService);
+  readonly theme = inject(ThemeService);
+  readonly yearSelection = inject(YearSelectionService);
 
   readonly user = toSignal(this.authService.currentUser$, { initialValue: null });
   readonly menuOpen = signal(false);

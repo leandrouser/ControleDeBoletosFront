@@ -136,18 +136,11 @@
 }
 
 @media (min-width: 861px) {
-  .users__header { padding-right: 56px; }
   .users__header > .ui-btn { height: 44px; }
 }
 
 @media (min-width: 1201px) {
-  .users__header { padding-right: var(--header-controls-reserve, 260px); }
-  .users__header > .ui-btn {
-    position: fixed;
-    z-index: 99;
-    top: 32px;
-    right: calc(var(--theme-toggle-right, 16px) + 54px + var(--year-picker-width, 176px) + var(--header-controls-gap, 10px));
-  }
+  .users__header { align-items: flex-start; }
 }
 
 @media (min-width: 721px) and (max-width: 1200px) {

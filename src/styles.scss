@@ -99,13 +99,6 @@
 
 html { min-height: 100%; }
 
-:root {
-  --header-controls-gap: 10px;
-  --header-controls-reserve: 420px;
-  --theme-toggle-right: 16px;
-  --year-picker-width: 176px;
-}
-
 body {
   margin: 0;
   background: var(--background);
@@ -114,8 +107,6 @@ body {
   -webkit-font-smoothing: antialiased;
   transition: background-color 180ms ease, color 180ms ease;
 }
-
-.page-header { padding-right: 56px; }
 
 .page-header .btn-primary.theme-action {
   background: #18181b;
@@ -130,7 +121,6 @@ body {
 }
 
 @media (max-width: 860px) {
-  .page-header { padding-right: 0; }
   body .page-header:has(.theme-action) {
     align-items: flex-start;
     flex-direction: column;
@@ -142,39 +132,11 @@ body {
   body .page-header:has(.theme-action) {
     align-items: flex-start;
     flex-direction: column;
-    padding-right: 0;
   }
   body .page-header .theme-action { align-self: flex-end; }
 }
 
 @media (min-width: 1201px) {
   body .page-header:has(.theme-action) { align-items: flex-start; }
-  body:has(.year-picker) .page-header:has(.theme-action) { padding-right: var(--header-controls-reserve); }
-  body .page-header .theme-action {
-    position: fixed;
-    z-index: 99;
-    top: 32px;
-    right: calc(var(--theme-toggle-right) + 54px + var(--year-picker-width) + var(--header-controls-gap));
-    min-height: 44px;
-  }
-
-  body:has(.app:not(.collapsed)) .theme-toggle {
-    right: calc(clamp(16px, 3vw, 40px) + max(0px, 50vw - 744px));
-  }
-
-  body:has(.app:not(.collapsed)) { --theme-toggle-right: calc(clamp(16px, 3vw, 40px) + max(0px, 50vw - 744px)); }
-
-  body:has(.app:not(.collapsed)) .year-picker {
-    right: calc(var(--theme-toggle-right) + 54px);
-  }
-
-  body:has(.app.collapsed) .theme-toggle {
-    right: calc(clamp(16px, 3vw, 40px) + max(0px, 50vw - 656px));
-  }
-
-  body:has(.app.collapsed) { --theme-toggle-right: calc(clamp(16px, 3vw, 40px) + max(0px, 50vw - 656px)); }
-
-  body:has(.app.collapsed) .year-picker {
-    right: calc(var(--theme-toggle-right) + 54px);
-  }
+  body .page-header .theme-action { min-height: 44px; }
 }
