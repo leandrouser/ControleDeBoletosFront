@@ -58,10 +58,18 @@
         <span>Tudo em dia por aqui.</span>
       </div>
     } @else {
+      @if (selectedWeek().size) {
+        <div class="selection-summary" role="status" aria-live="polite">
+          <span><strong>{{ selectedWeek().size }}</strong> boleto(s) selecionado(s)</span>
+          <span>Total selecionado: <strong>{{ selectedWeekTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong></span>
+          <button type="button" class="btn-ghost" (click)="clearSelection('week')">Limpar seleção</button>
+        </div>
+      }
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th class="selection-cell"><input type="checkbox" [checked]="allVisibleSelected('week')" (change)="toggleVisible('week', $any($event.target).checked)" aria-label="Selecionar todos os boletos desta página" /></th>
               <th>Vencimento</th>
               <th>Beneficiário</th>
               <th>Categoria</th>
@@ -74,6 +82,7 @@
             @for (b of weekItems(); track b.id) {
               @let r = weekActionRow(b);
               <tr [class]="'week-row ' + urgencyClass(b)">
+                <td class="selection-cell"><input type="checkbox" [checked]="isSelected('week', b.id)" (change)="toggleSelected('week', b.id, b.amount, $any($event.target).checked)" [attr.aria-label]="'Selecionar boleto de ' + b.beneficiary" /></td>
                 <td class="strong">{{ b.dueDate | date:'dd/MM/yyyy' }}</td>
                 <td>
                   {{ b.beneficiary }}
@@ -176,10 +185,18 @@
           </span>
         </div>
     } @else {
+      @if (selectedMain().size) {
+        <div class="selection-summary" role="status" aria-live="polite">
+          <span><strong>{{ selectedMain().size }}</strong> boleto(s) selecionado(s)</span>
+          <span>Total selecionado: <strong>{{ selectedMainTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong></span>
+          <button type="button" class="btn-ghost" (click)="clearSelection('main')">Limpar seleção</button>
+        </div>
+      }
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th class="selection-cell"><input type="checkbox" [checked]="allVisibleSelected('main')" (change)="toggleVisible('main', $any($event.target).checked)" aria-label="Selecionar todos os boletos desta página" /></th>
               <th>Beneficiário</th>
               <th>Categoria</th>
               <th>Vencimento</th>
@@ -190,7 +207,8 @@
           </thead>
           <tbody>
             @for (r of paged(); track r.billets.id) {
-              <tr>
+              <tr [class.selected-row]="isSelected('main', r.billets.id)">
+                <td class="selection-cell"><input type="checkbox" [checked]="isSelected('main', r.billets.id)" (change)="toggleSelected('main', r.billets.id, r.billets.amount, $any($event.target).checked)" [attr.aria-label]="'Selecionar boleto de ' + r.beneficiary" /></td>
                 <td class="strong">
                   {{ r.beneficiary }}
                   @if (r.billets.installmentNumber && r.billets.installmentCount) {

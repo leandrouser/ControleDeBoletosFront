@@ -101,6 +101,10 @@ export class BilletsComponent implements OnInit {
   readonly weekPageTotal = computed(() =>
     this.weekItems().reduce((sum, b) => sum + b.amount, 0)
   );
+  readonly selectedWeek = signal<Map<number, number>>(new Map());
+  readonly selectedMain = signal<Map<number, number>>(new Map());
+  readonly selectedWeekTotal = computed(() => [...this.selectedWeek().values()].reduce((sum, amount) => sum + amount, 0));
+  readonly selectedMainTotal = computed(() => [...this.selectedMain().values()].reduce((sum, amount) => sum + amount, 0));
 
   readonly categoriesLoading = signal(true);
   readonly categoriesError = signal<string | null>(null);
@@ -219,6 +223,42 @@ export class BilletsComponent implements OnInit {
   );
 
   readonly paged = computed(() => this.rows());
+
+  isSelected(selection: 'week' | 'main', id: number | undefined): boolean {
+    return id != null && (selection === 'week' ? this.selectedWeek() : this.selectedMain()).has(id);
+  }
+
+  toggleSelected(selection: 'week' | 'main', id: number | undefined, amount: number, checked: boolean): void {
+    if (id == null) return;
+    const target = selection === 'week' ? this.selectedWeek : this.selectedMain;
+    const next = new Map(target());
+    if (checked) next.set(id, amount);
+    else next.delete(id);
+    target.set(next);
+  }
+
+  allVisibleSelected(selection: 'week' | 'main'): boolean {
+    const visible = selection === 'week' ? this.weekItems() : this.paged().map(row => row.billets);
+    const selected = selection === 'week' ? this.selectedWeek() : this.selectedMain();
+    return visible.length > 0 && visible.every(item => item.id != null && selected.has(item.id));
+  }
+
+  toggleVisible(selection: 'week' | 'main', checked: boolean): void {
+    const target = selection === 'week' ? this.selectedWeek : this.selectedMain;
+    const visible = selection === 'week' ? this.weekItems() : this.paged().map(row => row.billets);
+    const next = new Map(target());
+    for (const item of visible) {
+      if (item.id == null) continue;
+      if (checked) next.set(item.id, item.amount);
+      else next.delete(item.id);
+    }
+    target.set(next);
+  }
+
+  clearSelection(selection: 'week' | 'main'): void {
+    if (selection === 'week') this.selectedWeek.set(new Map());
+    else this.selectedMain.set(new Map());
+  }
 
   readonly rangeLabel = computed(() => {
     const data = this.mainPage();

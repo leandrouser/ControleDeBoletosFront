@@ -386,6 +386,30 @@ select {
 
 /* ---------- tabela ---------- */
 .table-wrap { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+ .selection-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--primary-soft) 45%, var(--card));
+  color: var(--muted-foreground);
+  font-size: 13px;
+  strong { color: var(--foreground); font-variant-numeric: tabular-nums; }
+  .btn-ghost { margin-left: auto; }
+}
+.selection-cell { width: 42px; padding-left: 16px !important; padding-right: 8px !important; }
+input[type="checkbox"] {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+  vertical-align: middle;
+  cursor: pointer;
+  box-shadow: none;
+}
+.selected-row { background: color-mix(in srgb, var(--primary-soft) 35%, var(--card)); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th {
   padding: 9px 20px;
@@ -508,15 +532,27 @@ tbody tr:hover { background: var(--table-row-hover); }
 /* ---------- responsivo ---------- */
 @media (max-width: 700px) {
   .page-header { align-items: flex-start; flex-direction: column; }
+  .page-header .btn { width: 100%; }
   .toolbar { flex-direction: column; }
+  .toolbar { padding: 12px; }
+  .tabs { padding: 0 12px; }
   .select { width: 100%; }
-  .table-footer { flex-direction: column; align-items: flex-start; }
+  .table-footer { flex-direction: column; align-items: stretch; padding: 12px; }
+  .table-footer > span { line-height: 1.6; }
+  .pager { width: 100%; justify-content: space-between; gap: 6px; }
+  .pager .btn { flex: 1; padding: 0 8px; }
+  .selection-summary { align-items: flex-start; flex-direction: column; padding: 12px; gap: 6px; }
+  .selection-summary .btn-ghost { margin: 0; padding-left: 0; }
   .field.two { grid-template-columns: 1fr; }
   .barcode-row { flex-direction: column; }
   .dialog-footer .btn { flex: 1; }
   .week-header { align-items: flex-start; flex-direction: column; }
   .pager .btn { min-height: 40px; }
   td, th { padding-left: 14px; padding-right: 14px; }
+  .selection-cell { padding-left: 12px !important; padding-right: 4px !important; }
+  table { min-width: 680px; }
+  .week-header { padding: 14px 12px; }
+  .week-summary { line-height: 1.6; }
 
   /* 16px evita o zoom automático do Safari no iPhone ao focar um campo */
   input, select { font-size: 16px; }
