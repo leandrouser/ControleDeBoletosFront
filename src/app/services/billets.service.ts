@@ -13,7 +13,7 @@ export interface Billets {
   installmentCount?: number | null;
   dueDate: string;
   amount: number;
-  categoryId: number | null;
+  categoryId?: number | null;
   status: BilletStatus;
   paymentDate?: string | null;
 }
@@ -140,5 +140,10 @@ export class BilletsService extends BaseService {
 
   pay(id: number): Observable<Billets> {
     return this.http.post<Billets>(`${this.apiUrl}/billets/${id}/pay`, {});
+  }
+
+  findSupplierCategory(name: string) {
+    return this.http.get<{ categoryId: number | null } | null>(
+      `${this.apiUrl}/beneficiary-category`, { params: { name } });
   }
 }

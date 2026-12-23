@@ -345,8 +345,7 @@
             <button type="button" class="btn-ghost" (click)="startEditName()">Corrigir</button>
           </div>
         } @else {
-          <input id="beneficiario" type="text" formControlName="beneficiary"
-                 placeholder="Nome do beneficiário" [class.invalid]="invalidName()" />
+          input id
           @if (invalidName()) { <small class="err">Informe o beneficiário.</small> }
           @if (lookingUp()) {
             <small class="hint">Procurando o beneficiário deste código...</small>
@@ -361,25 +360,33 @@
       <div class="field">
         <div class="label-row">
           <label for="categoryId">Categoria</label>
-          <button type="button" class="btn-ghost" (click)="openCategoryDialog()">+ Nova categoria</button>
+          @if (editingCategory() || (supplierName() && !loadingCategory() && supplierCategoryId() === null)) {
+            <button type="button" class="btn-ghost" (click)="openCategoryDialog()">+ Nova categoria</button>
+          }
         </div>
-        <select id="categoryId" formControlName="categoryId"
-                [disabled]="categoriesLoading() || !!categoriesError() || !categories().length"
-                [class.invalid]="fieldInvalid('categoryId') && !!categories().length">
-          <option [ngValue]="null" disabled>Selecione</option>
-          @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
-        </select>
-        @if (categoriesLoading()) {
-          <small class="hint">Carregando categorias...</small>
-        } @else if (categoriesError()) {
-          <small class="err" role="alert">
-            {{ categoriesError() }}
-            <button type="button" class="retry-link" (click)="loadCategories()">Tentar novamente</button>
-          </small>
-        } @else if (!categories().length) {
-          <small class="hint">Nenhuma categoria cadastrada. Use "+ Nova categoria" para criar a primeira.</small>
-        } @else if (fieldInvalid('categoryId')) {
-          <small class="err">Selecione uma categoria.</small>
+
+        @if (!supplierName()) {
+          <small class="hint">Informe o beneficiário para ver a categoria.</small>
+        } @else if (loadingCategory()) {
+          <small class="hint">Carregando categoria...</small>
+        } @else if (supplierCategoryId() !== null && !editingCategory()) {
+          <div class="benef">
+            <strong>{{ supplierCategoryName() }}</strong>
+            <button type="button" class="btn-ghost" (click)="editingCategory.set(true)">Alterar</button>
+          </div>
+        } @else {
+          <select id="categoryId" formControlName="categoryId" [class.invalid]="fieldInvalid('categoryId')">
+            <option [ngValue]="null" disabled>Selecione</option>
+            @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+          </select>
+          <small class="hint">Esta categoria ficará salva no fornecedor para os próximos boletos.</small>
+          @if (categoriesError()) {
+            <small class="err">{{ categoriesError() }}
+              <button type="button" class="retry-link" (click)="loadCategories()">Tentar novamente</button>
+            </small>
+          } @else if (fieldInvalid('categoryId')) {
+            <small class="err">Selecione uma categoria.</small>
+          }
         }
       </div>
 
@@ -477,7 +484,7 @@
     <footer class="dialog-footer">
       <button type="button" class="btn btn-outline" (click)="closeForm()">Cancelar</button>
       <button type="submit" class="btn btn-primary"
-              [disabled]="saving() || installmentBatchFailed()">
+        [disabled]="saving() || installmentBatchFailed() || lookingUp() || loadingCategory()">
         {{ saving() ? 'Salvando...' : installmentBatchFailed() ? 'Confira as parcelas' : 'Salvar' }}
       </button>
     </footer>

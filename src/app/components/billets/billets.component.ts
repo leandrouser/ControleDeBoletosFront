@@ -82,6 +82,16 @@ export class BilletsComponent implements OnInit {
   private categoryDialog = viewChild.required(CategoryDialogComponent);
   private scannerTarget: 'main' | number = 'main';
 
+  readonly supplierName = signal('');
+  readonly supplierCategoryId = signal<number | null>(null);
+  readonly editingCategory = signal(false);
+  readonly loadingCategory = signal(false);
+  private categoryRequestId = 0;
+
+  readonly supplierCategoryName = computed(() =>
+    this.categories().find(c => c.id === this.supplierCategoryId())?.name ?? 'Carregando...'
+  );
+
   readonly pageSize = 10;
 
   readonly tabs: { key: StatusFilter; label: string }[] = [
@@ -534,6 +544,13 @@ export class BilletsComponent implements OnInit {
     this.beneficiaryAuto.set(b?.beneficiary?.trim() || null);
     this.editingName.set(false);
 
+    this.clearSupplierCategory();
+    if (b) {
+      this.supplierName.set(b.beneficiary?.trim() ?? '');
+      this.supplierCategoryId.set(b.categoryId ?? null);
+      this.form.controls.categoryId.setValue(b.categoryId ?? null);
+    }
+
     if (b?.barcode) {
       const parsed = this.applyCode(b.barcode, false);
       this.form.controls.barcode.setValue(parsed?.linha ?? b.barcode);
@@ -547,6 +564,8 @@ export class BilletsComponent implements OnInit {
   }
 
   save(): void {
+    if (this.lookingUp() || this.loadingCategory()) return;
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -600,7 +619,7 @@ export class BilletsComponent implements OnInit {
       beneficiary: name,
       installmentNumber: current?.installmentNumber,
       installmentCount: current?.installmentCount,
-      categoryId: v.categoryId!,
+      categoryId: this.form.controls.categoryId.dirty ? v.categoryId! : undefined,
       status: paid ? 'PAID' : 'PENDING',
       paymentDate: paid ? v.paymentDate || toIso(new Date()) : undefined
     };
@@ -890,6 +909,7 @@ export class BilletsComponent implements OnInit {
     this.editingName.set(false);
     this.lookingUp.set(false);
     this.form.patchValue({ beneficiary: '' });
+    this.clearSupplierCategory();
   }
 
   private lookupBeneficiary(barcode: string): void {
@@ -899,8 +919,10 @@ export class BilletsComponent implements OnInit {
     this.billetsService.findBeneficiary(barcode).subscribe({
       next: (r) => {
         if (this.parsed()?.barcode !== barcode) return;
-        this.beneficiaryAuto.set(r?.beneficiary?.trim() || null);
+        const name = r?.beneficiary?.trim() || null;
+        this.beneficiaryAuto.set(name);
         this.lookingUp.set(false);
+        if (name) this.loadSupplierCategory(name);
       },
       error: () => {
         if (this.parsed()?.barcode === barcode) this.lookingUp.set(false);
@@ -960,6 +982,7 @@ export class BilletsComponent implements OnInit {
   }
 
   onCategorySaved(created: Category): void {
+    this.editingCategory.set(true);
     this.categories.update((list) => [...list, created]);
     this.categoriesError.set(null);
     this.form.controls.categoryId.setValue(created.id ?? null);
@@ -997,5 +1020,41 @@ export class BilletsComponent implements OnInit {
         console.error('Erro ao carregar resumo dos boletos:', err);
       }
     });
+  }
+
+  loadSupplierCategory(value: string): void {
+  const name = value.trim();
+  if (name && name === this.supplierName()) return;
+
+  this.clearSupplierCategory();
+  if (!name) return;
+
+  const requestId = this.categoryRequestId;
+  this.supplierName.set(name);
+  this.loadingCategory.set(true);
+
+  this.billetsService.findSupplierCategory(name).subscribe({
+    next: (r) => {
+      if (requestId !== this.categoryRequestId) return;
+      const id = r?.categoryId ?? null;
+      this.supplierCategoryId.set(id);
+      this.form.controls.categoryId.setValue(id);
+      this.loadingCategory.set(false);
+    },
+    error: () => {
+      if (requestId !== this.categoryRequestId) return;
+      this.loadingCategory.set(false);
+      this.formError.set('Não foi possível carregar a categoria do fornecedor.');
+    }
+  });
+  }
+
+  clearSupplierCategory(): void {
+    this.categoryRequestId++;
+    this.supplierName.set('');
+    this.supplierCategoryId.set(null);
+    this.editingCategory.set(false);
+    this.loadingCategory.set(false);
+    this.form.controls.categoryId.reset(null);
   }
 }

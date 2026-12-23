@@ -149,12 +149,12 @@ export class RelatoriosService {
         }
       }
 
-      const categoryTotals = aggregation.porCategoria.get(billet.categoryId) ?? {
+      const categoryTotals = aggregation.porCategoria.get(billet.categoryId ?? null) ?? {
         quantidade: 0,
         centavos: 0
       };
       this.addToTotals(categoryTotals, centavos);
-      aggregation.porCategoria.set(billet.categoryId, categoryTotals);
+      aggregation.porCategoria.set(billet.categoryId ?? null, categoryTotals);
     }
 
     return aggregation;

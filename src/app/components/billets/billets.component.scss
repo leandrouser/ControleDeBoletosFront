@@ -577,3 +577,37 @@ tbody tr:hover { background: var(--table-row-hover); }
   .pager .btn { min-width: 0; font-size: 11px; }
   .fields { padding: 16px; }
 }
+
+/* ---------- categoria do fornecedor ---------- */
+.category-field .label-row { min-height: 28px; }
+
+.category-box {
+  border-left: 3px solid var(--primary);
+  background: color-mix(in srgb, var(--primary-soft) 35%, var(--card));
+
+  .btn-ghost { flex: none; margin-right: -6px; }
+}
+
+.hint.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0;
+
+  &::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+  }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hint.loading::before { animation: none; }
+}
