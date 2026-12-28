@@ -10,6 +10,7 @@ import { BarcodeScannerComponent } from '../barcode-scanner/barcode-scanner.comp
 import { ParsedBillets, parseBilletsCode } from '../../utils/barcode';
 import { Category, CategoriesService } from '../../services/category.service';
 import { YearSelectionService } from '../../services/year-selection.service';
+import { BeneficiariosService } from '../../services/beneficiarios.service';
 
 type StatusKey = 'pendente' | 'pago' | 'vencido';
 type StatusFilter = 'todos' | StatusKey;
@@ -70,9 +71,12 @@ function barcodeValidator(control: AbstractControl): ValidationErrors | null {
 })
 export class BilletsComponent implements OnInit {
   private billetsService = inject(BilletsService);
+  private beneficiariosService = inject(BeneficiariosService);
   private categoriesService = inject(CategoriesService);
   private yearSelection = inject(YearSelectionService);
   readonly categories = signal<Category[]>([]);
+  readonly beneficiaries = signal<string[]>([]);
+  readonly beneficiariesLoading = signal(false);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
 
@@ -316,6 +320,7 @@ export class BilletsComponent implements OnInit {
       .subscribe(() => this.syncInstallmentDetails());
 
     this.loadCategories();
+    this.loadBeneficiaries();
     this.load();
     this.loadSummary();
     this.loadWeek();
@@ -414,6 +419,24 @@ export class BilletsComponent implements OnInit {
         console.error('Erro ao carregar categorias:', err);
         this.categoriesError.set('Não foi possível carregar as categorias.');
         this.categoriesLoading.set(false);
+      }
+    });
+  }
+
+  private loadBeneficiaries(): void {
+    this.beneficiariesLoading.set(true);
+    this.beneficiariosService.buscar('', 0, 500).pipe(
+      expand(page => page.last ? EMPTY : this.beneficiariosService.buscar('', page.number + 1, 500)),
+      reduce((all, page) => all.concat(page.content), [] as string[])
+    ).subscribe({
+      next: names => {
+        this.beneficiaries.set([...new Set(names.map(name => name.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+        this.beneficiariesLoading.set(false);
+      },
+      error: err => {
+        console.error('Erro ao carregar beneficiários:', err);
+        this.beneficiaries.set([]);
+        this.beneficiariesLoading.set(false);
       }
     });
   }

@@ -345,7 +345,20 @@
             <button type="button" class="btn-ghost" (click)="startEditName()">Corrigir</button>
           </div>
         } @else {
-          input id
+          @if (parsed() && editingName()) {
+            <input id="beneficiario" type="text" formControlName="beneficiary"
+                   placeholder="Informe o beneficiário" maxlength="100"
+                   (change)="loadSupplierCategory(form.controls.beneficiary.value ?? '')" />
+          } @else {
+            <select id="beneficiario" formControlName="beneficiary"
+                    [class.invalid]="invalidName()"
+                    (change)="loadSupplierCategory(form.controls.beneficiary.value ?? '')">
+              <option value="">{{ beneficiariesLoading() ? 'Carregando beneficiários...' : 'Selecione um beneficiário' }}</option>
+              @for (name of beneficiaries(); track name) {
+                <option [value]="name">{{ name }}</option>
+              }
+            </select>
+          }
           @if (invalidName()) { <small class="err">Informe o beneficiário.</small> }
           @if (lookingUp()) {
             <small class="hint">Procurando o beneficiário deste código...</small>
