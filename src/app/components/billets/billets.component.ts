@@ -442,7 +442,7 @@ export class BilletsComponent implements OnInit {
     this.beneficiariesLoading.set(true);
     this.beneficiariosService.buscar('', 0, 500).pipe(
       expand(page => page.last ? EMPTY : this.beneficiariosService.buscar('', page.number + 1, 500)),
-      reduce((all, page) => all.concat(page.content), [] as string[])
+      reduce((all, page) => all.concat(page.content.map(beneficiary => beneficiary.name)), [] as string[])
     ).subscribe({
       next: names => {
         this.beneficiaries.set([...new Set(names.map(name => name.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')));
