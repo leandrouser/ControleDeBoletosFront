@@ -60,6 +60,28 @@ export interface Page<T> {
   last: boolean;
 }
 
+export interface BilletsReportResponse {
+  totalBillets: number;
+  valorTotal: number;
+  totaisPorPeriodo: { dia: number; semana: number; mes: number };
+  billetsPorCategoria: { categoria: string; quantidade: number; valor: number }[];
+  billetsPorStatus: { status: string; quantidade: number; valor: number }[];
+  billets: {
+    content: {
+      id?: number;
+      beneficiario: string;
+      vencimento: string;
+      categoria: string;
+      status: string;
+      valor: number;
+    }[];
+    totalElements: number;
+    totalPages: number;
+    number: number;
+    size: number;
+  };
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -89,6 +111,16 @@ export class BilletsService extends BaseService {
     { params }
   );
 }
+
+  getReport(filter: BilletsFilter = {}, page = 0, size = 10): Observable<BilletsReportResponse> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    for (const [key, value] of Object.entries(filter)) {
+      if (value !== undefined && value !== null && value !== '') {
+        params = params.set(key, String(value));
+      }
+    }
+    return this.http.get<BilletsReportResponse>(`${this.apiUrl}/billets/report`, { params });
+  }
 
   getById(id: number): Observable<Billets> {
     return this.http.get<Billets>(`${this.apiUrl}/billets/${id}`);

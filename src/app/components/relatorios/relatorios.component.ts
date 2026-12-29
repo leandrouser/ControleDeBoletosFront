@@ -32,6 +32,7 @@ const PERIOD_LABELS: Record<ReportPeriod, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RelatoriosComponent implements OnInit {
+  private readonly pageSize = 10;
   private readonly relatoriosService = inject(RelatoriosService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly yearSelection = inject(YearSelectionService);
@@ -75,6 +76,16 @@ export class RelatoriosComponent implements OnInit {
   });
   readonly periodTotal = computed(
     () => this.relatorio()?.totaisPorPeriodo[this.period()] ?? 0
+  );
+  readonly currentPage = signal(1);
+  readonly totalPages = computed(() =>
+    Math.max(1, this.relatorio()?.billetsTotalPages ?? 1)
+  );
+  readonly firstVisibleBillet = computed(() =>
+    (this.relatorio()?.billetsTotalElements ?? 0) ? (this.currentPage() - 1) * this.pageSize + 1 : 0
+  );
+  readonly lastVisibleBillet = computed(() =>
+    Math.min(this.currentPage() * this.pageSize, this.relatorio()?.billetsTotalElements ?? 0)
   );
 
   ngOnInit(): void {
@@ -127,13 +138,19 @@ export class RelatoriosComponent implements OnInit {
     this.period.set(REPORT_PERIODS[(index + 1) % REPORT_PERIODS.length]);
   }
 
+  changePage(page: number): void {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
+    this.loadRelatorio();
+  }
+
   loadRelatorio(): void {
     const requestId = ++this.reportRequestId;
     const filters = this.activeFilters();
     this.loading.set(true);
     this.error.set(null);
 
-    this.relatoriosService.getRelatorio(filters).subscribe({
+    this.relatoriosService.getRelatorio(filters, this.currentPage() - 1, this.pageSize).subscribe({
       next: (data) => {
         if (requestId !== this.reportRequestId) return;
         this.relatorio.set(data);
@@ -155,6 +172,7 @@ export class RelatoriosComponent implements OnInit {
       this.error.set(null);
       return;
     }
+    this.currentPage.set(1);
     this.loadRelatorio();
   }
 

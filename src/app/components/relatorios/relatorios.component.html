@@ -184,7 +184,7 @@
     <article class="card report-card">
       <header class="card-header">
         <h2>Boletos encontrados</h2>
-        <p>{{ data.billets.length }} {{ data.billets.length === 1 ? 'boleto corresponde' : 'boletos correspondem' }} aos filtros selecionados</p>
+        <p>{{ data.billetsTotalElements }} {{ data.billetsTotalElements === 1 ? 'boleto corresponde' : 'boletos correspondem' }} aos filtros selecionados</p>
       </header>
 
       @if (data.billets.length) {
@@ -200,7 +200,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (billet of data.billets; track $index) {
+              @for (billet of data.billets; track billet.id ?? $index) {
                 <tr>
                   <td>{{ billet.beneficiario }}</td>
                   <td>{{ billet.vencimento }}</td>
@@ -220,6 +220,20 @@
             </tbody>
           </table>
         </div>
+        @if (data.billetsTotalPages > 1) {
+          <nav class="pagination" aria-label="Paginação dos boletos encontrados">
+            <span class="pagination-info">Exibindo {{ firstVisibleBillet() }}–{{ lastVisibleBillet() }} de {{ data.billetsTotalElements }}</span>
+            <div class="pagination-controls">
+              <button type="button" class="pagination-button" [disabled]="currentPage() === 1" (click)="changePage(currentPage() - 1)" aria-label="Página anterior">
+                Anterior
+              </button>
+              <span class="pagination-page" aria-live="polite">Página {{ currentPage() }} de {{ totalPages() }}</span>
+              <button type="button" class="pagination-button" [disabled]="currentPage() === totalPages()" (click)="changePage(currentPage() + 1)" aria-label="Próxima página">
+                Próxima
+              </button>
+            </div>
+          </nav>
+        }
       } @else {
         <p class="empty">Nenhum boleto encontrado com os filtros selecionados.</p>
       }
