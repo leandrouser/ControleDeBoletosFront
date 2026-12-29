@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, catchError, debounceTime, distinctUntilChanged, map, merge, of, startWith, switchMap, tap } from 'rxjs';
-import { BeneficiariosService } from '../../services/beneficiarios.service';
+import { BeneficiarioListItem, BeneficiariosService } from '../../services/beneficiarios.service';
 
 @Component({
   selector: 'app-beneficiarios',
@@ -19,7 +19,7 @@ export class BeneficiariosComponent implements OnInit {
   private readonly editDialog = viewChild.required<ElementRef<HTMLDialogElement>>('editDialog');
   private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
 
-  readonly beneficiarios = signal<string[]>([]);
+  readonly beneficiarios = signal<BeneficiarioListItem[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly search = signal('');

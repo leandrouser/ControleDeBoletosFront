@@ -4,13 +4,18 @@ import { Observable } from 'rxjs';
 import { BaseService } from './base.service';
 
 export interface BeneficiariosPage {
-  content: string[];
+  content: BeneficiarioListItem[];
   totalElements: number;
   totalPages: number;
   number: number;
   size: number;
   first: boolean;
   last: boolean;
+}
+
+export interface BeneficiarioListItem {
+  id: number | null;
+  name: string;
 }
 
 @Injectable({

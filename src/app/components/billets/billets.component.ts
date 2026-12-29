@@ -139,7 +139,7 @@ export class BilletsComponent implements OnInit {
   ];
 
   readonly search = signal('');
-  readonly statusFilter = signal<StatusFilter>('todos');
+  readonly statusFilter = signal<StatusFilter>('pendente');
   readonly categoryFilter = signal<number | null>(null);
   readonly selectedYear = this.yearSelection.year;
   readonly page = signal(1);
