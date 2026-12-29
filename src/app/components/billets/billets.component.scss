@@ -482,6 +482,7 @@ tbody tr:hover { background: var(--table-row-hover); }
   .sep { margin: 0 6px; }
   strong { color: var(--foreground); }
 }
+.table-page-error { color: var(--danger); }
 .pager {
   display: flex;
   align-items: center;

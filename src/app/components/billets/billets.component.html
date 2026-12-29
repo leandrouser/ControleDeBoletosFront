@@ -255,15 +255,18 @@
       </div>
 
       <footer class="table-footer">
+        @if (tablePageError(); as pageError) {
+          <span class="table-page-error" role="alert">{{ pageError }}</span>
+        }
         <span>
           {{ rangeLabel() }}
           <span class="sep">·</span>
           Total em aberto em {{ selectedYear() }}: <strong>{{ openTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
         </span>
         <div class="pager">
-          <button type="button" class="btn btn-outline" [disabled]="page() === 1" (click)="goTo(page() - 1)">Anterior</button>
+          <button type="button" class="btn btn-outline" [disabled]="page() === 1 || pageLoading()" (click)="goTo(page() - 1)">Anterior</button>
           <span>{{ page() }} / {{ totalPages() }}</span>
-          <button type="button" class="btn btn-outline" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)">Próxima</button>
+          <button type="button" class="btn btn-outline" [disabled]="page() === totalPages() || pageLoading()" (click)="goTo(page() + 1)">Próxima</button>
         </div>
       </footer>
     }

@@ -107,6 +107,8 @@ export class BilletsComponent implements OnInit {
 
   readonly billets = signal<Billets[]>([]);
   readonly loading = signal(false);
+  readonly pageLoading = signal(false);
+  readonly tablePageError = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly paymentNotice = signal<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -326,10 +328,17 @@ export class BilletsComponent implements OnInit {
     this.loadWeek();
   }
 
-  load(): void {
+  load(tableOnly = false, requestedPage = this.page()): void {
     const requestId = ++this.loadRequestId;
-    this.loading.set(true);
-    this.error.set(null);
+    if (tableOnly) {
+      this.pageLoading.set(true);
+      this.tablePageError.set(null);
+    } else {
+      this.pageLoading.set(false);
+      this.tablePageError.set(null);
+      this.loading.set(true);
+      this.error.set(null);
+    }
 
     const filter = {
       q: this.search().trim() || undefined,
@@ -349,7 +358,7 @@ export class BilletsComponent implements OnInit {
 
     this.billetsService.getAll(
       filter,
-      this.page() - 1,
+      requestedPage - 1,
       this.pageSize
     ).subscribe({
       next: (data) => {
@@ -359,18 +368,24 @@ export class BilletsComponent implements OnInit {
           data.totalElements > 0 &&
           data.number > 0
         ) {
-          this.page.set(data.totalPages);
-          this.load();
+          this.load(tableOnly, data.totalPages);
           return;
         }
 
         this.mainPage.set(data);
         this.billets.set(data.content);
-        this.loading.set(false);
+        this.page.set(data.number + 1);
+        if (tableOnly) this.pageLoading.set(false);
+        else this.loading.set(false);
       },
       error: (err) => {
         if (requestId !== this.loadRequestId) return;
         console.error('Erro ao carregar boletos:', err);
+        if (tableOnly) {
+          this.tablePageError.set('Não foi possível carregar esta página.');
+          this.pageLoading.set(false);
+          return;
+        }
         this.error.set('Não foi possível carregar os boletos.');
         this.loading.set(false);
       }
@@ -539,8 +554,7 @@ export class BilletsComponent implements OnInit {
 
     if (nextPage === this.page()) return;
 
-    this.page.set(nextPage);
-    this.load();
+    this.load(true, nextPage);
   }
 
   openForm(row?: Row): void {
