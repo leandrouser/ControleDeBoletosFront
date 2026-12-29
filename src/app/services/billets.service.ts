@@ -31,6 +31,8 @@ export interface BilletsFilter {
   categoryId?: number;
   dueFrom?: string;
   dueTo?: string;
+  paymentFrom?: string;
+  paymentTo?: string;
   dueToday?: boolean;
   overdue?: boolean;
   q?: string;

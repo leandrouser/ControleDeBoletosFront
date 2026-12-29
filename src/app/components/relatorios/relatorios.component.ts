@@ -51,6 +51,8 @@ export class RelatoriosComponent implements OnInit {
     this.loadFilters({
       dueFrom: `${year}-${fromDay}`,
       dueTo: `${year}-${toDay}`,
+      paymentFrom: `${year}-01-01`,
+      paymentTo: `${year}-12-31`,
       categoryId: current.categoryId,
       status: current.status
     });
@@ -63,7 +65,9 @@ export class RelatoriosComponent implements OnInit {
   readonly filterError = signal<string | null>(null);
   readonly activeFilters = signal<ReportDateFilter>({
     dueFrom: `${this.yearSelection.year()}-01-01`,
-    dueTo: `${this.yearSelection.year()}-12-31`
+    dueTo: `${this.yearSelection.year()}-12-31`,
+    paymentFrom: `${this.yearSelection.year()}-01-01`,
+    paymentTo: `${this.yearSelection.year()}-12-31`
   });
   readonly categories = signal<Category[]>([]);
   readonly categoryId = signal('');
@@ -120,7 +124,14 @@ export class RelatoriosComponent implements OnInit {
       this.filterError.set(`As datas devem pertencer ao ano ${year}.`);
       return;
     }
-    this.loadFilters({ dueFrom, dueTo, categoryId: this.categoryId() ? Number(this.categoryId()) : undefined, status: this.status() });
+    this.loadFilters({
+      dueFrom,
+      dueTo,
+      paymentFrom: `${year}-01-01`,
+      paymentTo: `${year}-12-31`,
+      categoryId: this.categoryId() ? Number(this.categoryId()) : undefined,
+      status: this.status()
+    });
   }
 
   clearFilters(): void {
@@ -130,7 +141,12 @@ export class RelatoriosComponent implements OnInit {
     this.status.set('TODOS');
     this.filterError.set(null);
     const year = this.yearSelection.year();
-    this.loadFilters({ dueFrom: `${year}-01-01`, dueTo: `${year}-12-31` });
+    this.loadFilters({
+      dueFrom: `${year}-01-01`,
+      dueTo: `${year}-12-31`,
+      paymentFrom: `${year}-01-01`,
+      paymentTo: `${year}-12-31`
+    });
   }
 
   cyclePeriod(): void {
@@ -178,6 +194,7 @@ export class RelatoriosComponent implements OnInit {
 
   private sameFilters(a: ReportDateFilter, b: ReportDateFilter): boolean {
     return a.dueFrom === b.dueFrom && a.dueTo === b.dueTo &&
+      a.paymentFrom === b.paymentFrom && a.paymentTo === b.paymentTo &&
       a.categoryId === b.categoryId && a.status === b.status;
   }
 }

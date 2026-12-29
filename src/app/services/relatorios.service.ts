@@ -9,6 +9,8 @@ export type ReportPeriod = 'dia' | 'semana' | 'mes';
 export interface ReportDateFilter {
   dueFrom?: string;
   dueTo?: string;
+  paymentFrom?: string;
+  paymentTo?: string;
   categoryId?: number;
   status?: ReportStatusFilter;
 }
